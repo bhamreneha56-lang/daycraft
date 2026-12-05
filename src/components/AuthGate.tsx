@@ -73,36 +73,36 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
           </p>
         </div>
 
-        {/* Mode Switcher: Sign In vs Create Account */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError('');
-            }}
-            className="py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all"
-            style={{
-              backgroundColor: mode === 'login' ? 'var(--bg-card)' : 'transparent',
-              color: mode === 'login' ? 'var(--text-main)' : 'var(--text-muted)',
-            }}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('signup');
-              setError('');
-            }}
-            className="py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all"
-            style={{
-              backgroundColor: isSignup ? 'var(--bg-card)' : 'transparent',
-              color: isSignup ? 'var(--text-main)' : 'var(--text-muted)',
-            }}
-          >
-            Create Account
-          </button>
+        {/* Mode Switcher: Sign In vs Create Account vs Forgot Password */}
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+          {([
+            { id: 'login', label: 'Sign In' },
+            { id: 'signup', label: 'Create Account' },
+            { id: 'forgot', label: 'Forgot Password' },
+          ] as const).map((tab) => {
+            const active = mode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setMode(tab.id);
+                  if (tab.id === 'forgot') {
+                    setPassword('');
+                    setConfirmPassword('');
+                  }
+                  setError('');
+                }}
+                className="py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer transition-all truncate"
+                style={{
+                  backgroundColor: active ? 'var(--bg-card)' : 'transparent',
+                  color: active ? 'var(--text-main)' : 'var(--text-muted)',
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
