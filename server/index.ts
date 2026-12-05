@@ -162,15 +162,38 @@ app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/auth/forgot-password', (req, res) => {
+  const { username, newPassword } = req.body || {};
+  const cleanUser = String(username || '').trim();
+  const nextPw = String(newPassword || '');
+  if (!cleanUser) {
+    return res.status(400).json({ error: 'Please enter your username.' });
+  }
+  if (nextPw.length < 4) {
+    return res.status(400).json({ error: 'New password must be at least 4 characters.' });
+  }
+  const user = db
+    .prepare(`SELECT id, username FROM users WHERE LOWER(username) = LOWER(?) LIMIT 1`)
+    .get(cleanUser) as { id: number; username: string } | undefined;
+  if (!user) {
+    return res.status(404).json({ error: 'No account found with that username.' });
+  }
+  const { hash, salt } = hashPassword(nextPw);
+  db.prepare(`UPDATE users SET password_hash = ?, salt = ? WHERE id = ?`).run(hash, salt, user.id);
+  const token = crypto.randomBytes(32).toString('hex');
+  db.prepare(`INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)`).run(token, user.id, getISTDateTimeString());
+  res.json({ ok: true, token, user: { id: user.id, username: user.username } });
+});
+
 app.post('/api/auth/change-credentials', requireAuth, (req: AuthedRequest, res) => {
-  const { currentPassword, newUsername, newPassword } = req.body || {};
+  const { currentPassword, newUsername, newPassword, forgotDirect } = req.body || {};
   const user = db.prepare(`SELECT * FROM users WHERE id = ?`).get(req.userId!) as {
     id: number;
     username: string;
     password_hash: string;
     salt: string;
   };
-  if (newPassword || currentPassword) {
+  if (!forgotDirect && (newPassword || currentPassword)) {
     if (!verifyPassword(String(currentPassword || ''), user.password_hash, user.salt)) {
       return res.status(400).json({ error: 'Current password is incorrect.' });
     }

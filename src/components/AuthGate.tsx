@@ -10,7 +10,7 @@ interface AuthGateProps {
 }
 
 export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) => {
-  const [mode, setMode] = useState<'login' | 'signup'>(hasUser ? 'login' : 'signup');
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(hasUser ? 'login' : 'signup');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -22,20 +22,26 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
   }, [hasUser]);
 
   const isSignup = mode === 'signup';
+  const isForgot = mode === 'forgot';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (isSignup && password !== confirmPassword) {
+    if ((isSignup || isForgot) && password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
     setLoading(true);
     try {
-      const endpoint = isSignup ? '/api/auth/setup' : '/api/auth/login';
+      const endpoint = isSignup
+        ? '/api/auth/setup'
+        : isForgot
+        ? '/api/auth/forgot-password'
+        : '/api/auth/login';
+      const payload = isForgot ? { username, newPassword: password } : { username, password };
       const data = await apiFetch<{ token: string; user: { username: string } }>(endpoint, {
         method: 'POST',
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify(payload),
       });
       setStoredToken(data.token);
       onAuthenticated(data.user.username);
@@ -56,11 +62,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
             <span>Streak • IST Personal Tracker</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {isSignup ? 'Create Your Account' : 'Welcome Back'}
+            {isSignup ? 'Create Your Account' : isForgot ? 'Reset Your Password' : 'Welcome Back'}
           </h1>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
             {isSignup
               ? 'Create a username & password to start tracking your daily streaks and focus.'
+              : isForgot
+              ? 'Enter your username and choose a new password directly.'
               : 'Enter your username & password to unlock your dashboard.'}
           </p>
         </div>
@@ -75,8 +83,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
             }}
             className="py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all"
             style={{
-              backgroundColor: !isSignup ? 'var(--bg-card)' : 'transparent',
-              color: !isSignup ? 'var(--text-main)' : 'var(--text-muted)',
+              backgroundColor: mode === 'login' ? 'var(--bg-card)' : 'transparent',
+              color: mode === 'login' ? 'var(--text-main)' : 'var(--text-muted)',
             }}
           >
             Sign In
@@ -117,24 +125,56 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-muted)' }}>
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                {isForgot ? 'New Password' : 'Password'}
+              </label>
+              {mode === 'login' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('forgot');
+                    setPassword('');
+                    setConfirmPassword('');
+                    setError('');
+                  }}
+                  className="text-[11px] font-semibold underline cursor-pointer"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  Forgot password?
+                </button>
+              )}
+              {isForgot && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setPassword('');
+                    setConfirmPassword('');
+                    setError('');
+                  }}
+                  className="text-[11px] font-semibold underline cursor-pointer"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  Back to Sign In
+                </button>
+              )}
+            </div>
             <PasswordInput
               required
               value={password}
               onChange={setPassword}
-              placeholder="Enter password"
+              placeholder={isForgot ? 'Enter new password' : 'Enter password'}
               leftIcon={<KeyRound className="w-4 h-4 absolute left-3.5 top-3" style={{ color: 'var(--text-muted)' }} />}
               className="w-full pl-10 py-2.5 rounded-xl border text-sm outline-none"
               inputStyle={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
             />
           </div>
 
-          {isSignup && (
+          {(isSignup || isForgot) && (
             <div>
               <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-muted)' }}>
-                Confirm Password
+                {isForgot ? 'Confirm New Password' : 'Confirm Password'}
               </label>
               <PasswordInput
                 required
@@ -160,7 +200,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
             className="w-full py-2.5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-95 cursor-pointer disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {loading ? 'Verifying...' : isSignup ? 'Create Account & Enter' : 'Sign In'}
+            {loading
+              ? 'Verifying...'
+              : isSignup
+              ? 'Create Account & Enter'
+              : isForgot
+              ? 'Set New Password & Sign In'
+              : 'Sign In'}
           </button>
         </form>
       </div>

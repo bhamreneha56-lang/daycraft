@@ -451,12 +451,28 @@ export async function handleLocalApi(
     return { ok: true };
   }
 
+  // Forgot password (direct reset by username)
+  if (method === 'POST' && path === '/api/auth/forgot-password') {
+    const cleanUser = String(body.username || '').trim();
+    const nextPw = String(body.newPassword || '');
+    if (!cleanUser) throw new Error('Please enter your username.');
+    if (nextPw.length < 4) throw new Error('New password must be at least 4 characters.');
+    const target = db.users.find((u) => u.username.toLowerCase() === cleanUser.toLowerCase());
+    if (!target) throw new Error('No account found with that username.');
+    target.salt = randomHex(16);
+    target.password_hash = await hashWithSalt(nextPw, target.salt);
+    const newToken = randomHex(32);
+    db.sessions.push({ token: newToken, user_id: target.id, created_at: getISTDateTimeString() });
+    saveDb(db);
+    return { ok: true, token: newToken, user: { id: target.id, username: target.username } };
+  }
+
   const user = requireUser(db, token);
   const userId = user.id;
 
   // Change credentials
   if (method === 'POST' && path === '/api/auth/change-credentials') {
-    if (body.newPassword || body.currentPassword) {
+    if (!body.forgotDirect && (body.newPassword || body.currentPassword)) {
       const curHash = await hashWithSalt(String(body.currentPassword || ''), user.salt);
       if (curHash !== user.password_hash) throw new Error('Current password is incorrect.');
     }

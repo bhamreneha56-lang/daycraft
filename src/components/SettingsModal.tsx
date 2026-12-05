@@ -53,6 +53,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [nextUser, setNextUser] = useState(username);
   const [nextPw, setNextPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
+  const [forgotPwMode, setForgotPwMode] = useState(false);
   const [savingName, setSavingName] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
   const [profileFeedback, setProfileFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -61,6 +62,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     if (open) {
       setNextUser(username);
+      setForgotPwMode(false);
       setProfileFeedback(null);
       setMsg('');
     }
@@ -174,7 +176,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const updatePassword = async () => {
-    if (!curPw) {
+    if (!forgotPwMode && !curPw) {
       setProfileFeedback({ type: 'error', text: 'Please enter your current password.' });
       return;
     }
@@ -191,11 +193,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await apiFetch<{ username: string }>('/api/auth/change-credentials', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword: curPw, newPassword: nextPw }),
+        body: JSON.stringify(
+          forgotPwMode
+            ? { forgotDirect: true, newPassword: nextPw }
+            : { currentPassword: curPw, newPassword: nextPw }
+        ),
       });
       setCurPw('');
       setNextPw('');
       setConfirmPw('');
+      setForgotPwMode(false);
       setProfileFeedback({ type: 'success', text: 'Password updated successfully!' });
     } catch (e: any) {
       setProfileFeedback({ type: 'error', text: e.message || 'Failed to update password.' });
@@ -297,17 +304,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-soft)' }}>
-            <label className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Change Password</span>
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <PasswordInput
-                value={curPw}
-                onChange={setCurPw}
-                placeholder="Current password"
-                inputStyle={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
-              />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>{forgotPwMode ? 'Set New Password Directly' : 'Change Password'}</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotPwMode((v) => !v);
+                  setProfileFeedback(null);
+                }}
+                className="text-[11px] font-semibold underline cursor-pointer"
+                style={{ color: 'var(--accent)' }}
+              >
+                {forgotPwMode ? 'Use current password instead' : 'Forgot current password?'}
+              </button>
+            </div>
+            <div className={`grid grid-cols-1 ${forgotPwMode ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2`}>
+              {!forgotPwMode && (
+                <PasswordInput
+                  value={curPw}
+                  onChange={setCurPw}
+                  placeholder="Current password"
+                  inputStyle={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+                />
+              )}
               <PasswordInput
                 value={nextPw}
                 onChange={setNextPw}
@@ -329,7 +351,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer disabled:opacity-60"
                 style={{ borderColor: 'var(--border-soft)', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }}
               >
-                {savingPw ? 'Updating...' : 'Change Password'}
+                {savingPw ? 'Updating...' : forgotPwMode ? 'Set New Password' : 'Change Password'}
               </button>
               {profileFeedback && (
                 <span
