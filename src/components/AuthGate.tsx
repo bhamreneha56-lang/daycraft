@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Flame, User, KeyRound } from 'lucide-react';
 import { apiFetch, setStoredToken } from '../utils/api';
 import { StreakLogo } from './StreakLogo';
+import { PasswordInput } from './PasswordInput';
 
 interface AuthGateProps {
   hasUser: boolean;
@@ -119,18 +120,15 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
             <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-muted)' }}>
               Password
             </label>
-            <div className="relative">
-              <KeyRound className="w-4 h-4 absolute left-3.5 top-3" style={{ color: 'var(--text-muted)' }} />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm outline-none"
-                style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
-              />
-            </div>
+            <PasswordInput
+              required
+              value={password}
+              onChange={setPassword}
+              placeholder="Enter password"
+              leftIcon={<KeyRound className="w-4 h-4 absolute left-3.5 top-3" style={{ color: 'var(--text-muted)' }} />}
+              className="w-full pl-10 py-2.5 rounded-xl border text-sm outline-none"
+              inputStyle={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+            />
           </div>
 
           {isSignup && (
@@ -138,18 +136,15 @@ export const AuthGate: React.FC<AuthGateProps> = ({ hasUser, onAuthenticated }) 
               <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-muted)' }}>
                 Confirm Password
               </label>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 absolute left-3.5 top-3" style={{ color: 'var(--text-muted)' }} />
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-sm outline-none"
-                  style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
-                />
-              </div>
+              <PasswordInput
+                required
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                placeholder="Repeat password"
+                leftIcon={<KeyRound className="w-4 h-4 absolute left-3.5 top-3" style={{ color: 'var(--text-muted)' }} />}
+                className="w-full pl-10 py-2.5 rounded-xl border text-sm outline-none"
+                inputStyle={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+              />
             </div>
           )}
 

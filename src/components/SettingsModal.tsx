@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, KeyRound, Palette, Plus, Trash2, Upload, User, X } from 'lucide-react';
 import { apiFetch, downloadIcsCalendar } from '../utils/api';
 import type { Category, Settings } from '../types';
+import { PasswordInput } from './PasswordInput';
 import {
   PALETTE_PRESETS,
   applyPaletteToDocument,
@@ -52,11 +53,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [nextUser, setNextUser] = useState(username);
   const [nextPw, setNextPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
+  const [savingName, setSavingName] = useState(false);
+  const [savingPw, setSavingPw] = useState(false);
+  const [profileFeedback, setProfileFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    setNextUser(username);
-  }, [username]);
+    if (open) {
+      setNextUser(username);
+      setProfileFeedback(null);
+      setMsg('');
+    }
+  }, [open, username]);
 
   if (!open) return null;
 
@@ -146,34 +154,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const updateName = async () => {
     const clean = nextUser.trim();
     if (clean.length < 2) {
-      setMsg('Name must be at least 2 characters.');
+      setProfileFeedback({ type: 'error', text: 'Name must be at least 2 characters.' });
       return;
     }
+    setSavingName(true);
+    setProfileFeedback(null);
     try {
       const r = await apiFetch<{ username: string }>('/api/auth/change-credentials', {
         method: 'POST',
         body: JSON.stringify({ newUsername: clean }),
       });
       onUsernameUpdated(r.username);
-      setMsg('Profile name updated!');
+      setProfileFeedback({ type: 'success', text: `Profile name updated to "${r.username}"!` });
     } catch (e: any) {
-      setMsg(e.message);
+      setProfileFeedback({ type: 'error', text: e.message || 'Failed to update name.' });
+    } finally {
+      setSavingName(false);
     }
   };
 
   const updatePassword = async () => {
     if (!curPw) {
-      setMsg('Please enter your current password.');
+      setProfileFeedback({ type: 'error', text: 'Please enter your current password.' });
       return;
     }
     if (nextPw.length < 4) {
-      setMsg('New password must be at least 4 characters.');
+      setProfileFeedback({ type: 'error', text: 'New password must be at least 4 characters.' });
       return;
     }
     if (nextPw !== confirmPw) {
-      setMsg('New passwords do not match.');
+      setProfileFeedback({ type: 'error', text: 'New password and confirm password do not match.' });
       return;
     }
+    setSavingPw(true);
+    setProfileFeedback(null);
     try {
       await apiFetch<{ username: string }>('/api/auth/change-credentials', {
         method: 'POST',
@@ -182,9 +196,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setCurPw('');
       setNextPw('');
       setConfirmPw('');
-      setMsg('Password updated!');
+      setProfileFeedback({ type: 'success', text: 'Password updated successfully!' });
     } catch (e: any) {
-      setMsg(e.message);
+      setProfileFeedback({ type: 'error', text: e.message || 'Failed to update password.' });
+    } finally {
+      setSavingPw(false);
     }
   };
 
@@ -270,54 +286,64 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
               <button
                 type="button"
+                disabled={savingName}
                 onClick={updateName}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95 disabled:opacity-60"
                 style={{ backgroundColor: 'var(--accent)' }}
               >
-                Change Name
+                {savingName ? 'Saving...' : 'Change Name'}
               </button>
             </div>
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t" style={{ borderColor: 'var(--border-soft)' }}>
+          <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-soft)' }}>
             <label className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               <KeyRound className="w-3.5 h-3.5" />
               <span>Change Password</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input
-                type="password"
+              <PasswordInput
                 value={curPw}
-                onChange={(e) => setCurPw(e.target.value)}
+                onChange={setCurPw}
                 placeholder="Current password"
-                className="px-3 py-2 rounded-xl border text-xs outline-none"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+                inputStyle={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
               />
-              <input
-                type="password"
+              <PasswordInput
                 value={nextPw}
-                onChange={(e) => setNextPw(e.target.value)}
+                onChange={setNextPw}
                 placeholder="New password"
-                className="px-3 py-2 rounded-xl border text-xs outline-none"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+                inputStyle={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
               />
-              <input
-                type="password"
+              <PasswordInput
                 value={confirmPw}
-                onChange={(e) => setConfirmPw(e.target.value)}
+                onChange={setConfirmPw}
                 placeholder="Confirm new password"
-                className="px-3 py-2 rounded-xl border text-xs outline-none"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+                inputStyle={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
               />
             </div>
-            <button
-              type="button"
-              onClick={updatePassword}
-              className="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
-              style={{ borderColor: 'var(--border-soft)', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }}
-            >
-              Change Password
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={savingPw}
+                onClick={updatePassword}
+                className="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer disabled:opacity-60"
+                style={{ borderColor: 'var(--border-soft)', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }}
+              >
+                {savingPw ? 'Updating...' : 'Change Password'}
+              </button>
+              {profileFeedback && (
+                <span
+                  className="text-xs font-semibold px-2.5 py-1 rounded-lg"
+                  style={{
+                    backgroundColor:
+                      profileFeedback.type === 'success' ? 'rgba(95, 168, 90, 0.14)' : 'rgba(222, 117, 104, 0.15)',
+                    color: profileFeedback.type === 'success' ? 'var(--rising)' : 'var(--falling)',
+                  }}
+                >
+                  {profileFeedback.text}
+                </span>
+              )}
+            </div>
           </div>
         </section>
 
