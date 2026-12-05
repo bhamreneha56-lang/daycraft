@@ -456,10 +456,15 @@ export async function handleLocalApi(
 
   // Change credentials
   if (method === 'POST' && path === '/api/auth/change-credentials') {
-    const curHash = await hashWithSalt(String(body.currentPassword || ''), user.salt);
-    if (curHash !== user.password_hash) throw new Error('Current password is incorrect.');
+    if (body.newPassword || body.currentPassword) {
+      const curHash = await hashWithSalt(String(body.currentPassword || ''), user.salt);
+      if (curHash !== user.password_hash) throw new Error('Current password is incorrect.');
+    }
     const nextUsername = String(body.newUsername || user.username).trim();
-    if (nextUsername.length < 2) throw new Error('Username must be at least 2 characters.');
+    if (nextUsername.length < 2) throw new Error('Name must be at least 2 characters.');
+    if (db.users.some((u) => u.id !== user.id && u.username.toLowerCase() === nextUsername.toLowerCase())) {
+      throw new Error('That name is already taken.');
+    }
     if (body.newPassword && String(body.newPassword).length < 4) {
       throw new Error('New password must be at least 4 characters.');
     }

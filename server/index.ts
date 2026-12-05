@@ -170,12 +170,20 @@ app.post('/api/auth/change-credentials', requireAuth, (req: AuthedRequest, res) 
     password_hash: string;
     salt: string;
   };
-  if (!verifyPassword(String(currentPassword || ''), user.password_hash, user.salt)) {
-    return res.status(400).json({ error: 'Current password is incorrect.' });
+  if (newPassword || currentPassword) {
+    if (!verifyPassword(String(currentPassword || ''), user.password_hash, user.salt)) {
+      return res.status(400).json({ error: 'Current password is incorrect.' });
+    }
   }
   const nextUsername = String(newUsername || user.username).trim();
   if (nextUsername.length < 2) {
-    return res.status(400).json({ error: 'Username must be at least 2 characters.' });
+    return res.status(400).json({ error: 'Name must be at least 2 characters.' });
+  }
+  const taken = db
+    .prepare(`SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?`)
+    .get(nextUsername, user.id) as { id: number } | undefined;
+  if (taken) {
+    return res.status(400).json({ error: 'That name is already taken.' });
   }
   if (newPassword && String(newPassword).length < 4) {
     return res.status(400).json({ error: 'New password must be at least 4 characters.' });

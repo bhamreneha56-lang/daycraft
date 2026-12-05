@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, Download, Palette, Plus, Trash2, Upload, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, Download, KeyRound, Palette, Plus, Trash2, Upload, User, X } from 'lucide-react';
 import { apiFetch, downloadIcsCalendar } from '../utils/api';
 import type { Category, Settings } from '../types';
 import {
@@ -47,11 +47,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [newCatHours, setNewCatHours] = useState('1.5');
   const [newCatColor, setNewCatColor] = useState('#4F7D6E');
 
-  // Credentials
+  // Profile & Credentials
   const [curPw, setCurPw] = useState('');
   const [nextUser, setNextUser] = useState(username);
   const [nextPw, setNextPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
   const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    setNextUser(username);
+  }, [username]);
 
   if (!open) return null;
 
@@ -138,16 +143,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onSaved();
   };
 
-  const updateCredentials = async () => {
+  const updateName = async () => {
+    const clean = nextUser.trim();
+    if (clean.length < 2) {
+      setMsg('Name must be at least 2 characters.');
+      return;
+    }
     try {
       const r = await apiFetch<{ username: string }>('/api/auth/change-credentials', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword: curPw, newUsername: nextUser, newPassword: nextPw || undefined }),
+        body: JSON.stringify({ newUsername: clean }),
       });
       onUsernameUpdated(r.username);
+      setMsg('Profile name updated!');
+    } catch (e: any) {
+      setMsg(e.message);
+    }
+  };
+
+  const updatePassword = async () => {
+    if (!curPw) {
+      setMsg('Please enter your current password.');
+      return;
+    }
+    if (nextPw.length < 4) {
+      setMsg('New password must be at least 4 characters.');
+      return;
+    }
+    if (nextPw !== confirmPw) {
+      setMsg('New passwords do not match.');
+      return;
+    }
+    try {
+      await apiFetch<{ username: string }>('/api/auth/change-credentials', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword: curPw, newPassword: nextPw }),
+      });
       setCurPw('');
       setNextPw('');
-      setMsg('Username / password updated!');
+      setConfirmPw('');
+      setMsg('Password updated!');
     } catch (e: any) {
       setMsg(e.message);
     }
@@ -199,6 +234,92 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {msg}
           </div>
         )}
+
+        {/* Profile: Change Name & Change Password */}
+        <section className="subtle-box p-4 space-y-4">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-extrabold text-white shrink-0"
+              style={{ background: 'linear-gradient(135deg, var(--accent), var(--teal))' }}
+            >
+              {(username || 'U').slice(0, 1).toUpperCase()}
+            </div>
+            <div>
+              <h3 className="text-sm font-bold flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                <span>Profile</span>
+              </h3>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Signed in as <strong>{username}</strong> • Change your name or password anytime
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+              Change Name / Username
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                value={nextUser}
+                onChange={(e) => setNextUser(e.target.value)}
+                placeholder="Your name / username"
+                className="flex-1 min-w-[160px] px-3 py-2 rounded-xl border text-xs outline-none"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+              />
+              <button
+                type="button"
+                onClick={updateName}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95"
+                style={{ backgroundColor: 'var(--accent)' }}
+              >
+                Change Name
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5 pt-2 border-t" style={{ borderColor: 'var(--border-soft)' }}>
+            <label className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Change Password</span>
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input
+                type="password"
+                value={curPw}
+                onChange={(e) => setCurPw(e.target.value)}
+                placeholder="Current password"
+                className="px-3 py-2 rounded-xl border text-xs outline-none"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+              />
+              <input
+                type="password"
+                value={nextPw}
+                onChange={(e) => setNextPw(e.target.value)}
+                placeholder="New password"
+                className="px-3 py-2 rounded-xl border text-xs outline-none"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+              />
+              <input
+                type="password"
+                value={confirmPw}
+                onChange={(e) => setConfirmPw(e.target.value)}
+                placeholder="Confirm new password"
+                className="px-3 py-2 rounded-xl border text-xs outline-none"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={updatePassword}
+              className="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
+              style={{ borderColor: 'var(--border-soft)', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)' }}
+            >
+              Change Password
+            </button>
+          </div>
+        </section>
 
         {/* Streak & Benchmark Formula */}
         <section className="space-y-3">
@@ -489,40 +610,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               Sync Feed
             </button>
           </div>
-        </section>
-
-        {/* Login Credentials */}
-        <section className="space-y-3 pt-3 border-t" style={{ borderColor: 'var(--border-soft)' }}>
-          <h3 className="text-sm font-bold">5. Login Credentials</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input
-              type="password"
-              value={curPw}
-              onChange={(e) => setCurPw(e.target.value)}
-              placeholder="Current password"
-              className="px-3 py-2 rounded-xl border text-xs outline-none"
-              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
-            />
-            <input
-              type="text"
-              value={nextUser}
-              onChange={(e) => setNextUser(e.target.value)}
-              placeholder="New username"
-              className="px-3 py-2 rounded-xl border text-xs outline-none"
-              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
-            />
-            <input
-              type="password"
-              value={nextPw}
-              onChange={(e) => setNextPw(e.target.value)}
-              placeholder="New password (optional)"
-              className="px-3 py-2 rounded-xl border text-xs outline-none"
-              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-soft)', color: 'var(--text-main)' }}
-            />
-          </div>
-          <button onClick={updateCredentials} className="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer" style={{ borderColor: 'var(--border-soft)' }}>
-            Update Username / Password
-          </button>
         </section>
       </div>
     </div>
