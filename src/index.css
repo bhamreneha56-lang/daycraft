@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+:root {
+  --bg-app: #f7f5fb;
+  --bg-card: rgba(255, 255, 255, 0.84);
+  --bg-subtle: rgba(238, 234, 247, 0.72);
+  --bg-pill: rgba(255, 255, 255, 0.82);
+  --text-main: #27253a;
+  --text-muted: #6c6882;
+  --border-soft: rgba(213, 206, 232, 0.75);
+  --accent: #6863b5;
+  --accent-soft: #eceaf9;
+  --teal: #49a6ac;
+  --teal-soft: rgba(73, 166, 172, 0.14);
+  --green: #67ad62;
+  --green-soft: rgba(103, 173, 98, 0.14);
+  --orchid: #c97bab;
+  --orchid-soft: rgba(201, 123, 171, 0.15);
+  --plum: #5b4d8a;
+  --stone: #a89b90;
+  --stone-soft: rgba(168, 155, 144, 0.14);
+  --rising: #5fa85a;
+  --falling: #de7568;
+  --amber: #e2b15d;
+}
+
+.dark {
+  --bg-app: #141424;
+  --bg-card: rgba(29, 30, 50, 0.86);
+  --bg-subtle: rgba(40, 42, 70, 0.78);
+  --bg-pill: rgba(26, 27, 45, 0.88);
+  --text-main: #f0eef9;
+  --text-muted: #a4a0bd;
+  --border-soft: rgba(63, 66, 102, 0.7);
+  --accent: #8a85d6;
+  --accent-soft: #2a284e;
+  --teal: #5ec1c7;
+  --teal-soft: rgba(94, 193, 199, 0.16);
+  --green: #7bc476;
+  --green-soft: rgba(123, 196, 118, 0.16);
+  --orchid: #d890bc;
+  --orchid-soft: rgba(216, 144, 188, 0.17);
+  --plum: #8a7cc4;
+  --stone: #b2a69c;
+  --stone-soft: rgba(178, 166, 156, 0.15);
+  --rising: #7bc476;
+  --falling: #e8897e;
+  --amber: #e9be72;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@keyframes auroraShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes flamePulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0px rgba(104, 99, 181, 0));
+  }
+  50% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(201, 123, 171, 0.45));
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes breatheRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(73, 166, 172, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(73, 166, 172, 0);
+  }
+}
+
+@keyframes flameFlickerOuter {
+  0%, 100% {
+    transform: scale(1, 1) skewX(0deg);
+    filter: brightness(1);
+  }
+  25% {
+    transform: scale(1.03, 1.06) skewX(-1.5deg);
+    filter: brightness(1.1);
+  }
+  50% {
+    transform: scale(0.98, 1.03) skewX(1.2deg);
+    filter: brightness(1.16);
+  }
+  75% {
+    transform: scale(1.02, 0.99) skewX(-0.8deg);
+    filter: brightness(1.05);
+  }
+}
+
+@keyframes flameFlickerInner {
+  0%, 100% {
+    transform: scale(1, 1) translateY(0px);
+    filter: brightness(1);
+  }
+  33% {
+    transform: scale(1.04, 1.07) translateY(-1px);
+    filter: brightness(1.15);
+  }
+  66% {
+    transform: scale(0.97, 1.02) translateY(0.5px);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes logoBurnPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(245, 155, 62, 0.45));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(234, 63, 34, 0.65));
+  }
+}
+
+.logo-burn-symbol {
+  animation: logoBurnPulse 2.1s ease-in-out infinite;
+}
+
+.logo-flame-outer {
+  animation: flameFlickerOuter 2.4s ease-in-out infinite;
+}
+
+.logo-flame-inner {
+  animation: flameFlickerInner 1.7s ease-in-out infinite;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(at 4% 2%, rgba(217, 158, 194, 0.28) 0px, transparent 46%),
+    radial-gradient(at 96% 4%, rgba(132, 212, 216, 0.26) 0px, transparent 46%),
+    radial-gradient(at 52% 45%, rgba(176, 172, 232, 0.16) 0px, transparent 58%),
+    radial-gradient(at 88% 96%, rgba(162, 214, 156, 0.24) 0px, transparent 48%),
+    radial-gradient(at 10% 94%, rgba(242, 206, 134, 0.2) 0px, transparent 45%);
+  background-size: 130% 130%;
+  background-attachment: fixed;
+  animation: auroraShift 22s ease-in-out infinite;
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.35rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 8px 28px rgba(72, 62, 118, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.dark .card {
+  box-shadow:
+    0 10px 30px rgba(5, 6, 15, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(72, 62, 118, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.subtle-box {
+  background-color: var(--bg-subtle);
+  border-radius: 0.95rem;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.glass-dock {
+  background-color: var(--bg-pill);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 12px 36px rgba(68, 58, 115, 0.18);
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stagger-1 { animation-delay: 0.03s; }
+.stagger-2 { animation-delay: 0.08s; }
+.stagger-3 { animation-delay: 0.13s; }
+.stagger-4 { animation-delay: 0.18s; }
+.stagger-5 { animation-delay: 0.23s; }
+.stagger-6 { animation-delay: 0.28s; }
+
+.modal-pop {
+  animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flame-pulse {
+  animation: flamePulse 2.8s ease-in-out infinite;
+}
+
+.breathe-ring {
+  animation: breatheRing 2.2s ease-in-out infinite;
+}
+
+.progress-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: shimmerSlide 2.6s ease-in-out infinite;
+}
+
+button, a {
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-soft);
+  border-radius: 999px;
+}
